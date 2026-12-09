@@ -1,0 +1,120 @@
+pause:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+    reason:
+      required: false
+      example: "Working on the heat pump"
+      selector:
+        text:
+
+start_boost:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+    offset:
+      required: false
+      example: 1
+      selector:
+        number:
+          min: -3
+          max: 2
+          step: 0.5
+          unit_of_measurement: "K"
+          mode: slider
+    target_temperature:
+      required: false
+      example: 22
+      selector:
+        number:
+          min: 10
+          max: 26
+          step: 0.5
+          unit_of_measurement: "°C"
+          mode: box
+    duration:
+      required: false
+      example: "02:00:00"
+      selector:
+        duration:
+    until:
+      required: false
+      example: "2026-12-24 18:00:00"
+      selector:
+        datetime:
+
+end_boost:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+
+set_away:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+    until:
+      required: true
+      example: "2026-12-27 18:00:00"
+      selector:
+        datetime:
+    target_temperature:
+      required: false
+      example: 16
+      selector:
+        number:
+          min: 10
+          max: 20
+          step: 0.5
+          unit_of_measurement: "°C"
+          mode: box
+    comfort_lead:
+      required: false
+      example: "06:00:00"
+      selector:
+        duration:
+
+end_away:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+
+set_wood_stove:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+    active:
+      required: true
+      example: true
+      selector:
+        boolean:
+    until:
+      required: false
+      example: "2026-12-24 23:00:00"
+      selector:
+        datetime:
+
+send_test_notification:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird

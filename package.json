@@ -1,0 +1,23 @@
+{
+  "name": "ovenbird-card-tooling",
+  "private": true,
+  "type": "module",
+  "description": "Tests, lint and visual harness for the ovenbird dashboard card. The card itself is the plain module in custom_components/ovenbird/frontend.",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write card custom_components/ovenbird/frontend *.js package.json .prettierrc.json",
+    "format:check": "prettier --check card custom_components/ovenbird/frontend *.js package.json .prettierrc.json",
+    "test": "vitest run",
+    "screenshots": "node card/harness/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@mdi/js": "^7.4.47",
+    "eslint": "10.15.0",
+    "globals": "17.4.0",
+    "jsdom": "31.0.1",
+    "playwright": "1.65.1",
+    "prettier": "3.10.1",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "domain": "ovenbird",
+  "name": "ovenbird",
+  "codeowners": ["@dennisbakhuis"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/dennisbakhuis/ovenbird-ha-integration",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/dennisbakhuis/ovenbird-ha-integration/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,418 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met ovenbird",
+        "description": "Vul het adres van je ovenbird in en het operate token. Dat token is de waarde van OVENBIRD_OPERATE_TOKEN bij ovenbird.",
+        "data": {
+          "url": "URL",
+          "api_token": "Operate token",
+          "verify_ssl": "TLS certificaat controleren"
+        },
+        "data_description": {
+          "url": "Het adres waarop je ovenbird opent, bijvoorbeeld {example_url}.",
+          "api_token": "Met het operate token kun je alles lezen en de dagelijkse acties doen. Het kan de regeling niet hervatten en geen instellingen wijzigen.",
+          "verify_ssl": "Zet dit alleen uit voor een zelf ondertekend certificaat dat je vertrouwt."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nieuw operate token voor ovenbird",
+        "description": "ovenbird op {url} accepteert het token niet meer. Vul het huidige operate token in.",
+        "data": {
+          "api_token": "Operate token"
+        },
+        "data_description": {
+          "api_token": "De waarde van OVENBIRD_OPERATE_TOKEN bij ovenbird."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbinding met ovenbird wijzigen",
+        "description": "Wijzig het adres, het operate token of de certificaatcontrole.",
+        "data": {
+          "url": "URL",
+          "api_token": "Operate token",
+          "verify_ssl": "TLS certificaat controleren"
+        },
+        "data_description": {
+          "url": "Het adres waarop je ovenbird opent, bijvoorbeeld {example_url}.",
+          "api_token": "De waarde van OVENBIRD_OPERATE_TOKEN bij ovenbird.",
+          "verify_ssl": "Zet dit alleen uit voor een zelf ondertekend certificaat dat je vertrouwt."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Dit is geen geldig http of https adres.",
+      "cannot_connect": "ovenbird is op dit adres niet bereikbaar.",
+      "tls_error": "De beveiligde verbinding lukt niet. Controleer het certificaat, of zet de certificaatcontrole uit bij een zelf ondertekend certificaat.",
+      "invalid_auth": "ovenbird accepteert dit token niet.",
+      "locked_out": "Na te veel verkeerde tokens weigert ovenbird Home Assistant een tijdje. Wacht een paar minuten en probeer het opnieuw.",
+      "write_refused": "ovenbird accepteert het token, maar weigert acties van Home Assistant. Controleer of een proxy ertussen de header X-Ovenbird-Request doorgeeft en geen Origin header toevoegt.",
+      "not_ovenbird": "Het adres antwoordt, maar niet zoals ovenbird. Controleer het adres en een eventueel pad erachter.",
+      "unsupported_api_version": "ovenbird gebruikt API versie {api_version}. Deze integratie kent versie {supported}. Werk de integratie of ovenbird bij.",
+      "unknown": "Er ging iets onverwachts mis. Kijk in het logboek voor details."
+    },
+    "abort": {
+      "already_configured": "Deze ovenbird is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties voor ovenbird",
+        "data": {
+          "scan_interval": "Leesinterval"
+        },
+        "data_description": {
+          "scan_interval": "Hoe vaak Home Assistant ovenbird uitleest, in seconden. Elke keer zijn dat drie kleine verzoeken."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connectivity": {
+        "name": "Verbinding",
+        "state_attributes": {
+          "unreachable_since": { "name": "Onbereikbaar sinds" },
+          "problem": { "name": "Probleem" }
+        }
+      },
+      "health_problem": {
+        "name": "Gezondheid",
+        "state_attributes": {
+          "reason": { "name": "Reden" },
+          "failing_checks": { "name": "Mislukte controles" },
+          "live": { "name": "Actief" },
+          "ready": { "name": "Gereed" }
+        }
+      },
+      "alarm": {
+        "name": "Alarm",
+        "state_attributes": {
+          "codes": { "name": "Codes" },
+          "messages": { "name": "Berichten" },
+          "alarms": { "name": "Alarmen" },
+          "critical": { "name": "Kritiek" }
+        }
+      },
+      "publishing": {
+        "name": "Stuurt naar warmtepomp",
+        "state_attributes": {
+          "refusals": { "name": "Waarom niet" }
+        }
+      },
+      "away": {
+        "name": "Afwezig",
+        "state_attributes": {
+          "phase": {
+            "name": "Fase",
+            "state": { "away": "Afwezig", "returning": "Opwarmen voor je terugkomst" }
+          },
+          "target_temperature": { "name": "Doeltemperatuur" },
+          "until": { "name": "Tot" },
+          "comfort_from": { "name": "Comfort vanaf" },
+          "paused_by": { "name": "Gepauzeerd door" }
+        }
+      },
+      "heishamon": { "name": "HeishaMon" },
+      "mqtt": { "name": "MQTT broker" },
+      "notification_problem": {
+        "name": "Meldingen",
+        "state_attributes": {
+          "state": { "name": "Status" },
+          "reason": { "name": "Reden" },
+          "failing_channels": { "name": "Kanalen met fouten" },
+          "pending": { "name": "Nog niet afgeleverd" }
+        }
+      },
+      "compressor": { "name": "Compressor" },
+      "defrost": { "name": "Ontdooien" }
+    },
+    "button": {
+      "pause": { "name": "Regeling pauzeren" },
+      "test_notification": { "name": "Testmelding sturen" }
+    },
+    "sensor": {
+      "control_mode": {
+        "name": "Regelmodus",
+        "state": {
+          "auto": "Automatisch",
+          "shadow": "Alleen meekijken",
+          "paused": "Gepauzeerd",
+          "manual": "Handmatig",
+          "off": "Uit"
+        },
+        "state_attributes": {
+          "effective_mode": { "name": "Werkelijke modus" },
+          "configured_mode": { "name": "Ingestelde modus" },
+          "publishing": { "name": "Stuurt naar warmtepomp" },
+          "refusals": { "name": "Waarom niet" },
+          "reset_pending": { "name": "Herstelde instellingen wachten op akkoord" },
+          "releasing": { "name": "Geeft regeling terug" }
+        }
+      },
+      "water_setpoint": { "name": "Gewenste watertemperatuur" },
+      "pump_water_target": { "name": "Watertemperatuur volgens pomp" },
+      "room_temperature": {
+        "name": "Kamertemperatuur",
+        "state_attributes": {
+          "fresh": { "name": "Actueel" },
+          "plausible": { "name": "Aannemelijk" }
+        }
+      },
+      "room_target": { "name": "Gewenste kamertemperatuur" },
+      "outside_temperature": { "name": "Buitentemperatuur" },
+      "outlet_temperature": { "name": "Aanvoertemperatuur" },
+      "inlet_temperature": { "name": "Retourtemperatuur" },
+      "heat_delivered": { "name": "Geleverde warmte" },
+      "decision_reason": {
+        "name": "Reden van beslissing",
+        "state": {
+          "curve": "Stooklijn",
+          "room_feedback": "Bijsturen op kamertemperatuur",
+          "start_ramp": "Rustige start",
+          "cycling_protect": "Minimale looptijd",
+          "defrost_freeze": "Vastgehouden tijdens ontdooien",
+          "dhw_freeze": "Vastgehouden tijdens warm water",
+          "room_stale": "Kamerwaarde te oud",
+          "room_implausible": "Kamerwaarde niet aannemelijk",
+          "heishamon_dead": "HeishaMon reageert niet",
+          "mode_mismatch": "Modus van de pomp klopt niet",
+          "mode_unknown": "Modus van de pomp onbekend",
+          "mode_off": "Pomp staat uit",
+          "inputs_missing": "Gegevens ontbreken",
+          "safety_clamp": "Veiligheidsgrens",
+          "deadband_hold": "Kleine wijziging overgeslagen",
+          "dwell_hold": "Wacht met de volgende wijziging",
+          "override": "Handmatig ingesteld",
+          "override_missing": "Handmatige waarde ontbreekt",
+          "plan_preheat": "Plan: voorverwarmen",
+          "plan_setback": "Plan: temperatuur omlaag",
+          "pump_duty_heat": "Pompsnelheid bij verwarmen",
+          "pump_duty_idle": "Pompsnelheid in rust",
+          "quiet_schedule": "Stille uren",
+          "quiet_start": "Stille start",
+          "stove": "Houtkachel",
+          "room_target": "Tijdelijke kamertemperatuur",
+          "away": "Afwezig",
+          "summer": "Zomerstop"
+        },
+        "state_attributes": {
+          "code": { "name": "Code" },
+          "note": { "name": "Uitleg" },
+          "ladder": { "name": "Niveau" },
+          "at": { "name": "Tijdstip" }
+        }
+      },
+      "active_alarms": {
+        "name": "Actieve alarmen",
+        "state_attributes": {
+          "alarms": { "name": "Alarmen" }
+        }
+      },
+      "boost_end": {
+        "name": "Boost eindigt",
+        "state_attributes": {
+          "target_temperature": { "name": "Doeltemperatuur" },
+          "shift": { "name": "Verschuiving" },
+          "remaining_s": { "name": "Seconden over" },
+          "paused_by": { "name": "Gepauzeerd door" }
+        }
+      },
+      "away_end": { "name": "Afwezig tot" },
+      "last_decision": { "name": "Laatste beslissing" },
+      "version": { "name": "Versie" },
+      "notification_status": {
+        "name": "Status meldingen",
+        "state": {
+          "ok": "In orde",
+          "untested": "Nog niet getest",
+          "failing": "Mislukt",
+          "not_configured": "Niet ingesteld"
+        }
+      },
+      "started_at": { "name": "Gestart" }
+    },
+    "switch": {
+      "boost": {
+        "name": "Boost",
+        "state_attributes": {
+          "target_temperature": { "name": "Doeltemperatuur" },
+          "until": { "name": "Tot" },
+          "paused_by": { "name": "Gepauzeerd door" },
+          "default_offset": { "name": "Standaard verschuiving" },
+          "default_duration_s": { "name": "Standaard duur in seconden" }
+        }
+      },
+      "wood_stove": {
+        "name": "Houtkachelmodus",
+        "state_attributes": {
+          "source": { "name": "Gestart door" },
+          "trigger": { "name": "Aanleiding" },
+          "since": { "name": "Sinds" },
+          "automatic": { "name": "Automatisch herkennen" },
+          "blocked": { "name": "Geblokkeerd" },
+          "request_on": { "name": "Handmatig aangezet" },
+          "request_until": { "name": "Handmatig tot" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "ovenbird accepteert het operate token niet meer. Vul een nieuw token in bij de instellingen van de integratie."
+    },
+    "locked_out": {
+      "message": "Na te veel verkeerde tokens weigert ovenbird Home Assistant een tijdje."
+    },
+    "cannot_connect": {
+      "message": "ovenbird is niet bereikbaar: {error}"
+    },
+    "api_error": {
+      "message": "ovenbird gaf een foutmelding: {error}"
+    },
+    "unsupported_api_version": {
+      "message": "ovenbird gebruikt API versie {api_version}. Deze integratie kent versie {supported}."
+    },
+    "invalid_request": {
+      "message": "ovenbird weigert deze waarden: {detail}"
+    },
+    "conflict": {
+      "message": "ovenbird kan dit nu niet doen: {detail}"
+    },
+    "forbidden": {
+      "message": "ovenbird weigert deze actie: {detail}"
+    },
+    "test_rate": {
+      "message": "Testmeldingen zijn beperkt. Probeer het over {seconds} seconden opnieuw."
+    },
+    "test_failed": {
+      "message": "De testmelding kwam niet overal aan: {error}"
+    },
+    "exclusive_fields": {
+      "message": "Gebruik {first} of {second}, niet allebei."
+    }
+  },
+  "issues": {
+    "unreachable": {
+      "title": "ovenbird is onbereikbaar",
+      "description": "Home Assistant kan {title} op {url} al minstens {minutes} minuten niet bereiken. Controleer of de ovenbird service draait en of het netwerk ertussen werkt. Deze melding verdwijnt vanzelf zodra ovenbird weer antwoordt."
+    },
+    "unsupported_api_version": {
+      "title": "API versie van ovenbird wordt niet ondersteund",
+      "description": "{title} gebruikt API versie {api_version}, en deze integratie kent versie {supported}. Werk de ovenbird integratie bij via HACS, of gebruik een ovenbird versie die erbij past."
+    }
+  },
+  "services": {
+    "pause": {
+      "name": "Regeling pauzeren",
+      "description": "Pauzeert ovenbird. Het blijft beslissen, maar stuurt niets naar de warmtepomp. Alleen de ovenbird beheerder kan de regeling hervatten, in de ovenbird app.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        },
+        "reason": {
+          "name": "Reden",
+          "description": "Een korte notitie voor het logboek van ovenbird, hoogstens 200 tekens."
+        }
+      }
+    },
+    "start_boost": {
+      "name": "Boost starten",
+      "description": "Verhoogt of verlaagt de gewenste kamertemperatuur voor een tijdje. Laat de velden leeg voor de standaardwaarden van ovenbird.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        },
+        "offset": {
+          "name": "Verschuiving",
+          "description": "Hoeveel warmer of koeler dan comfort, van 3 K koeler tot 2 K warmer. Niet 0. Gebruik dit of een doeltemperatuur."
+        },
+        "target_temperature": {
+          "name": "Doeltemperatuur",
+          "description": "De gewenste kamertemperatuur tijdens de boost, binnen dezelfde marge rond comfort. Gebruik dit of een verschuiving."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Hoe lang de boost duurt, van 15 minuten tot 12 uur. Gebruik dit of een eindtijd."
+        },
+        "until": {
+          "name": "Tot",
+          "description": "Wanneer de boost stopt. Gebruik dit of een duur."
+        }
+      }
+    },
+    "end_boost": {
+      "name": "Boost stoppen",
+      "description": "Stopt de boost meteen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        }
+      }
+    },
+    "set_away": {
+      "name": "Afwezigheid instellen",
+      "description": "Houdt het huis koeler terwijl je weg bent en warmt het op tijd op voor je terugkomst. Stopt een lopende boost.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        },
+        "until": {
+          "name": "Terug op",
+          "description": "Wanneer je terug bent en het huis weer op comfort moet zijn. Hoogstens 60 dagen vooruit."
+        },
+        "target_temperature": {
+          "name": "Temperatuur tijdens afwezigheid",
+          "description": "De gewenste kamertemperatuur terwijl je weg bent, van 10 tot 20 °C en lager dan comfort. Laat leeg voor de standaardwaarde van ovenbird."
+        },
+        "comfort_lead": {
+          "name": "Opwarmtijd",
+          "description": "Hoe lang voor je terugkomst het huis begint op te warmen, hoogstens 24 uur. Laat leeg voor de standaardwaarde van ovenbird."
+        }
+      }
+    },
+    "end_away": {
+      "name": "Afwezigheid stoppen",
+      "description": "Stopt de afwezigheid meteen. Daarna geldt comfort weer.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        }
+      }
+    },
+    "set_wood_stove": {
+      "name": "Houtkachelmodus instellen",
+      "description": "Laat ovenbird weten dat de houtkachel brandt, of dat hij uit is. ovenbird stookt dan minder met de warmtepomp.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        },
+        "active": {
+          "name": "Kachel brandt",
+          "description": "Aan om de houtkachelmodus te starten, uit om hem te stoppen."
+        },
+        "until": {
+          "name": "Tot",
+          "description": "Bij starten: wanneer hij stopt, hoogstens 24 uur vooruit (standaard 8 uur). Bij stoppen: tot wanneer het automatisch herkennen uit blijft."
+        }
+      }
+    },
+    "send_test_notification": {
+      "name": "Testmelding sturen",
+      "description": "Stuurt een testbericht naar elk meldingskanaal van ovenbird. Hoogstens een keer per 30 seconden.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
+        }
+      }
+    }
+  }
+}

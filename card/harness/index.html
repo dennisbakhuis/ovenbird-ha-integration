@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ovenbird card harness</title>
+    <style>
+      :root {
+        --primary-text-color: #212121;
+        --secondary-text-color: #727272;
+        --card-background-color: #ffffff;
+        --secondary-background-color: #e5e5e5;
+        --divider-color: rgba(0, 0, 0, 0.12);
+        --primary-color: #03a9f4;
+        --error-color: #db4437;
+        --warning-color: #ffa600;
+        --success-color: #43a047;
+        --info-color: #039be5;
+        --disabled-text-color: #bdbdbd;
+        --text-primary-color: #ffffff;
+        --page-background: #fafafa;
+        font-family: Roboto, system-ui, sans-serif;
+        font-size: 14px;
+      }
+      :root[data-theme="dark"] {
+        --primary-text-color: #e1e1e1;
+        --secondary-text-color: #9b9b9b;
+        --card-background-color: #1c1c1c;
+        --secondary-background-color: #282828;
+        --divider-color: rgba(225, 225, 225, 0.12);
+        --disabled-text-color: #6f6f6f;
+        --page-background: #111111;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--page-background);
+        color: var(--primary-text-color);
+      }
+      #stage {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .cell {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+    </style>
+    <script type="module" src="./standins.js"></script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <div id="stage"></div>
+  </body>
+</html>

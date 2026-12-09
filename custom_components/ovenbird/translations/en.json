@@ -1,0 +1,418 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to ovenbird",
+        "description": "Enter the address of your ovenbird service and its operate token. The token is the value of OVENBIRD_OPERATE_TOKEN on the ovenbird side.",
+        "data": {
+          "url": "URL",
+          "api_token": "Operate token",
+          "verify_ssl": "Check the TLS certificate"
+        },
+        "data_description": {
+          "url": "The address you use to open ovenbird, for example {example_url}.",
+          "api_token": "The operate token may read everything and do the operate actions. It cannot resume control or change settings.",
+          "verify_ssl": "Turn this off only for a self signed certificate you trust."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New operate token for ovenbird",
+        "description": "ovenbird at {url} no longer accepts the token. Enter the current operate token.",
+        "data": {
+          "api_token": "Operate token"
+        },
+        "data_description": {
+          "api_token": "The value of OVENBIRD_OPERATE_TOKEN on the ovenbird side."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the ovenbird connection",
+        "description": "Change the address, the operate token or the certificate check.",
+        "data": {
+          "url": "URL",
+          "api_token": "Operate token",
+          "verify_ssl": "Check the TLS certificate"
+        },
+        "data_description": {
+          "url": "The address you use to open ovenbird, for example {example_url}.",
+          "api_token": "The value of OVENBIRD_OPERATE_TOKEN on the ovenbird side.",
+          "verify_ssl": "Turn this off only for a self signed certificate you trust."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "This is not a valid http or https address.",
+      "cannot_connect": "ovenbird could not be reached at this address.",
+      "tls_error": "The secure connection failed. Check the certificate, or turn off the certificate check for a self signed certificate.",
+      "invalid_auth": "ovenbird does not accept this token.",
+      "locked_out": "ovenbird refuses logins from Home Assistant for a while after too many wrong tokens. Wait a few minutes and try again.",
+      "write_refused": "ovenbird accepts the token but refuses actions from Home Assistant. Check that a proxy in between passes the X-Ovenbird-Request header and does not add an Origin header.",
+      "not_ovenbird": "The address answers, but not like ovenbird does. Check the address and any path prefix.",
+      "unsupported_api_version": "ovenbird speaks API version {api_version}. This integration supports version {supported}. Update the integration or ovenbird.",
+      "unknown": "Something unexpected went wrong. See the log for details."
+    },
+    "abort": {
+      "already_configured": "This ovenbird is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ovenbird options",
+        "data": {
+          "scan_interval": "Poll interval"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant reads ovenbird, in seconds. Each read is three small requests."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connectivity": {
+        "name": "Connection",
+        "state_attributes": {
+          "unreachable_since": { "name": "Unreachable since" },
+          "problem": { "name": "Problem" }
+        }
+      },
+      "health_problem": {
+        "name": "Health",
+        "state_attributes": {
+          "reason": { "name": "Reason" },
+          "failing_checks": { "name": "Failing checks" },
+          "live": { "name": "Live" },
+          "ready": { "name": "Ready" }
+        }
+      },
+      "alarm": {
+        "name": "Alarm",
+        "state_attributes": {
+          "codes": { "name": "Codes" },
+          "messages": { "name": "Messages" },
+          "alarms": { "name": "Alarms" },
+          "critical": { "name": "Critical" }
+        }
+      },
+      "publishing": {
+        "name": "Sending to pump",
+        "state_attributes": {
+          "refusals": { "name": "Why not" }
+        }
+      },
+      "away": {
+        "name": "Away",
+        "state_attributes": {
+          "phase": {
+            "name": "Phase",
+            "state": { "away": "Away", "returning": "Warming up for your return" }
+          },
+          "target_temperature": { "name": "Target temperature" },
+          "until": { "name": "Until" },
+          "comfort_from": { "name": "Comfort from" },
+          "paused_by": { "name": "Paused by" }
+        }
+      },
+      "heishamon": { "name": "HeishaMon" },
+      "mqtt": { "name": "MQTT broker" },
+      "notification_problem": {
+        "name": "Notifications",
+        "state_attributes": {
+          "state": { "name": "State" },
+          "reason": { "name": "Reason" },
+          "failing_channels": { "name": "Failing channels" },
+          "pending": { "name": "Not delivered yet" }
+        }
+      },
+      "compressor": { "name": "Compressor" },
+      "defrost": { "name": "Defrost" }
+    },
+    "button": {
+      "pause": { "name": "Pause control" },
+      "test_notification": { "name": "Send test notification" }
+    },
+    "sensor": {
+      "control_mode": {
+        "name": "Control mode",
+        "state": {
+          "auto": "Automatic",
+          "shadow": "Shadow",
+          "paused": "Paused",
+          "manual": "Manual",
+          "off": "Off"
+        },
+        "state_attributes": {
+          "effective_mode": { "name": "Effective mode" },
+          "configured_mode": { "name": "Configured mode" },
+          "publishing": { "name": "Sending to pump" },
+          "refusals": { "name": "Why not sending" },
+          "reset_pending": { "name": "Settings reset waits for approval" },
+          "releasing": { "name": "Releasing control" }
+        }
+      },
+      "water_setpoint": { "name": "Water setpoint" },
+      "pump_water_target": { "name": "Pump water target" },
+      "room_temperature": {
+        "name": "Room temperature",
+        "state_attributes": {
+          "fresh": { "name": "Fresh" },
+          "plausible": { "name": "Plausible" }
+        }
+      },
+      "room_target": { "name": "Room target" },
+      "outside_temperature": { "name": "Outside temperature" },
+      "outlet_temperature": { "name": "Outlet temperature" },
+      "inlet_temperature": { "name": "Inlet temperature" },
+      "heat_delivered": { "name": "Heat delivered" },
+      "decision_reason": {
+        "name": "Decision reason",
+        "state": {
+          "curve": "Heating curve",
+          "room_feedback": "Room temperature feedback",
+          "start_ramp": "Slow start",
+          "cycling_protect": "Minimum run time",
+          "defrost_freeze": "Held during defrost",
+          "dhw_freeze": "Held during hot water",
+          "room_stale": "Room value too old",
+          "room_implausible": "Room value not plausible",
+          "heishamon_dead": "HeishaMon not responding",
+          "mode_mismatch": "Pump mode does not match",
+          "mode_unknown": "Pump mode unknown",
+          "mode_off": "Pump is off",
+          "inputs_missing": "Inputs missing",
+          "safety_clamp": "Safety limit",
+          "deadband_hold": "Small change skipped",
+          "dwell_hold": "Waiting before the next change",
+          "override": "Manual override",
+          "override_missing": "Override missing",
+          "plan_preheat": "Plan: preheat",
+          "plan_setback": "Plan: set back",
+          "pump_duty_heat": "Pump speed for heating",
+          "pump_duty_idle": "Pump speed at rest",
+          "quiet_schedule": "Quiet hours",
+          "quiet_start": "Quiet start",
+          "stove": "Wood stove",
+          "room_target": "Temporary room target",
+          "away": "Away",
+          "summer": "Summer stop"
+        },
+        "state_attributes": {
+          "code": { "name": "Code" },
+          "note": { "name": "Explanation" },
+          "ladder": { "name": "Level" },
+          "at": { "name": "At" }
+        }
+      },
+      "active_alarms": {
+        "name": "Active alarms",
+        "state_attributes": {
+          "alarms": { "name": "Alarms" }
+        }
+      },
+      "boost_end": {
+        "name": "Boost ends",
+        "state_attributes": {
+          "target_temperature": { "name": "Target temperature" },
+          "shift": { "name": "Shift" },
+          "remaining_s": { "name": "Seconds left" },
+          "paused_by": { "name": "Paused by" }
+        }
+      },
+      "away_end": { "name": "Away ends" },
+      "last_decision": { "name": "Last decision" },
+      "version": { "name": "Version" },
+      "notification_status": {
+        "name": "Notification status",
+        "state": {
+          "ok": "OK",
+          "untested": "Not tested yet",
+          "failing": "Failing",
+          "not_configured": "Not set up"
+        }
+      },
+      "started_at": { "name": "Started" }
+    },
+    "switch": {
+      "boost": {
+        "name": "Boost",
+        "state_attributes": {
+          "target_temperature": { "name": "Target temperature" },
+          "until": { "name": "Until" },
+          "paused_by": { "name": "Paused by" },
+          "default_offset": { "name": "Default shift" },
+          "default_duration_s": { "name": "Default length in seconds" }
+        }
+      },
+      "wood_stove": {
+        "name": "Wood stove mode",
+        "state_attributes": {
+          "source": { "name": "Started by" },
+          "trigger": { "name": "Trigger" },
+          "since": { "name": "Since" },
+          "automatic": { "name": "Automatic detection" },
+          "blocked": { "name": "Blocked" },
+          "request_on": { "name": "Manual request on" },
+          "request_until": { "name": "Manual request until" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "ovenbird no longer accepts the operate token. Enter a new one in the integration settings."
+    },
+    "locked_out": {
+      "message": "ovenbird refuses logins from Home Assistant for a while after too many wrong tokens."
+    },
+    "cannot_connect": {
+      "message": "ovenbird could not be reached: {error}"
+    },
+    "api_error": {
+      "message": "ovenbird answered with an error: {error}"
+    },
+    "unsupported_api_version": {
+      "message": "ovenbird speaks API version {api_version}. This integration supports version {supported}."
+    },
+    "invalid_request": {
+      "message": "ovenbird refused the values: {detail}"
+    },
+    "conflict": {
+      "message": "ovenbird cannot do this now: {detail}"
+    },
+    "forbidden": {
+      "message": "ovenbird refused the action: {detail}"
+    },
+    "test_rate": {
+      "message": "Test notifications are limited. Try again in {seconds} seconds."
+    },
+    "test_failed": {
+      "message": "The test notification was not delivered everywhere: {error}"
+    },
+    "exclusive_fields": {
+      "message": "Use either {first} or {second}, not both."
+    }
+  },
+  "issues": {
+    "unreachable": {
+      "title": "ovenbird is unreachable",
+      "description": "Home Assistant could not reach {title} at {url} for at least {minutes} minutes. Check that the ovenbird service runs and that the network between them works. This message goes away by itself once ovenbird answers again."
+    },
+    "unsupported_api_version": {
+      "title": "ovenbird API version not supported",
+      "description": "{title} speaks API version {api_version}, and this integration supports version {supported}. Update the ovenbird integration through HACS, or use an ovenbird version that matches."
+    }
+  },
+  "services": {
+    "pause": {
+      "name": "Pause control",
+      "description": "Pauses ovenbird. It keeps deciding but sends nothing to the heat pump. Only the ovenbird admin can resume, in the ovenbird app.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "A short note for the ovenbird audit trail, at most 200 characters."
+        }
+      }
+    },
+    "start_boost": {
+      "name": "Start boost",
+      "description": "Raises or lowers the room target for a while. Leave the fields empty to use the ovenbird defaults.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        },
+        "offset": {
+          "name": "Shift",
+          "description": "How much warmer or cooler than comfort, from 3 K cooler to 2 K warmer. Not 0. Use this or a target temperature."
+        },
+        "target_temperature": {
+          "name": "Target temperature",
+          "description": "The room target during the boost. It must lie within the same range around comfort. Use this or a shift."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long the boost lasts, from 15 minutes to 12 hours. Use this or an end time."
+        },
+        "until": {
+          "name": "Until",
+          "description": "When the boost ends. Use this or a duration."
+        }
+      }
+    },
+    "end_boost": {
+      "name": "End boost",
+      "description": "Ends the boost now.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        }
+      }
+    },
+    "set_away": {
+      "name": "Set away",
+      "description": "Keeps the house cooler while you are away and warms it up in time for your return. Ends a running boost.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        },
+        "until": {
+          "name": "Back at",
+          "description": "When you are back and the house should be at comfort again. At most 60 days ahead."
+        },
+        "target_temperature": {
+          "name": "Away temperature",
+          "description": "The room target while you are away, from 10 to 20 °C and below comfort. Leave empty for the ovenbird default."
+        },
+        "comfort_lead": {
+          "name": "Warm up time",
+          "description": "How long before your return the house starts to warm up, at most 24 hours. Leave empty for the ovenbird default."
+        }
+      }
+    },
+    "end_away": {
+      "name": "End away",
+      "description": "Ends the away period now. Comfort applies again.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        }
+      }
+    },
+    "set_wood_stove": {
+      "name": "Set wood stove mode",
+      "description": "Tells ovenbird that the wood stove burns, or that it no longer does. ovenbird then heats less with the heat pump.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        },
+        "active": {
+          "name": "Stove burns",
+          "description": "On to start wood stove mode, off to end it."
+        },
+        "until": {
+          "name": "Until",
+          "description": "When starting: when it ends, at most 24 hours ahead (default 8 hours). When ending: keep the automatic detection off until then."
+        }
+      }
+    },
+    "send_test_notification": {
+      "name": "Send test notification",
+      "description": "Sends a test message to every notification channel of ovenbird. At most one every 30 seconds.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
+        }
+      }
+    }
+  }
+}

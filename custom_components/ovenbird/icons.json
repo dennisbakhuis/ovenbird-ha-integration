@@ -1,0 +1,52 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "alarm": { "default": "mdi:bell-check", "state": { "on": "mdi:bell-alert" } },
+      "away": { "default": "mdi:home", "state": { "on": "mdi:home-export-outline" } },
+      "defrost": { "default": "mdi:snowflake-off", "state": { "on": "mdi:snowflake-melt" } },
+      "heishamon": { "default": "mdi:heat-pump" },
+      "publishing": { "default": "mdi:upload-off", "state": { "on": "mdi:upload" } }
+    },
+    "button": {
+      "pause": { "default": "mdi:pause-circle" },
+      "test_notification": { "default": "mdi:bell-ring" }
+    },
+    "sensor": {
+      "active_alarms": { "default": "mdi:bell-badge" },
+      "away_end": { "default": "mdi:home-clock" },
+      "boost_end": { "default": "mdi:timer-sand" },
+      "control_mode": {
+        "default": "mdi:robot",
+        "state": {
+          "auto": "mdi:robot",
+          "shadow": "mdi:robot-off-outline",
+          "paused": "mdi:pause-circle",
+          "manual": "mdi:hand-back-right",
+          "off": "mdi:power"
+        }
+      },
+      "decision_reason": { "default": "mdi:head-lightbulb" },
+      "heat_delivered": { "default": "mdi:radiator" },
+      "last_decision": { "default": "mdi:clock-check" },
+      "notification_status": { "default": "mdi:bell-cog" },
+      "pump_water_target": { "default": "mdi:water-thermometer" },
+      "room_target": { "default": "mdi:home-thermometer" },
+      "started_at": { "default": "mdi:restart" },
+      "version": { "default": "mdi:information-outline" },
+      "water_setpoint": { "default": "mdi:water-thermometer-outline" }
+    },
+    "switch": {
+      "boost": { "default": "mdi:rocket-launch-outline", "state": { "on": "mdi:rocket-launch" } },
+      "wood_stove": { "default": "mdi:fireplace-off", "state": { "on": "mdi:fireplace" } }
+    }
+  },
+  "services": {
+    "end_away": { "service": "mdi:home-import-outline" },
+    "end_boost": { "service": "mdi:rocket-launch-outline" },
+    "pause": { "service": "mdi:pause-circle" },
+    "send_test_notification": { "service": "mdi:bell-ring" },
+    "set_away": { "service": "mdi:home-export-outline" },
+    "set_wood_stove": { "service": "mdi:fireplace" },
+    "start_boost": { "service": "mdi:rocket-launch" }
+  }
+}
