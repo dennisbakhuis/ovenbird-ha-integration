@@ -68,9 +68,9 @@ EXPECTED_ENTITIES: dict[str, tuple[str, str | None, bool]] = {
     "sensor.ovenbird_version": ("version", None, True),
     "sensor.ovenbird_notification_status": ("notification_status", "enum", True),
     "sensor.ovenbird_started": ("started_at", "timestamp", False),
+    "switch.ovenbird_control": ("control", None, True),
     "switch.ovenbird_boost": ("boost", None, True),
     "switch.ovenbird_wood_stove_mode": ("wood_stove", None, True),
-    "button.ovenbird_pause_control": ("pause", None, True),
     "button.ovenbird_send_test_notification": ("test_notification", None, True),
 }
 DIAGNOSTIC = {
@@ -167,9 +167,9 @@ async def test_recorded_values(hass: HomeAssistant, loaded: FakeOvenbird) -> Non
         "sensor.ovenbird_version": "0.6.2",
         "sensor.ovenbird_notification_status": "untested",
         "sensor.ovenbird_started": "2026-11-02T03:20:00+00:00",
+        "switch.ovenbird_control": STATE_ON,
         "switch.ovenbird_boost": STATE_OFF,
         "switch.ovenbird_wood_stove_mode": STATE_OFF,
-        "button.ovenbird_pause_control": STATE_UNKNOWN,
         "button.ovenbird_send_test_notification": STATE_UNKNOWN,
     }
     for entity_id, value in expected.items():
@@ -270,7 +270,7 @@ async def test_paused_and_away_and_boost(
     assert _state(hass, "sensor.ovenbird_decision_reason").state == "away"
     assert _state(hass, "sensor.ovenbird_room_target").state == "16.0"
     assert _state(hass, "sensor.ovenbird_room_temperature").state == "19.4"
-    assert _state(hass, "button.ovenbird_pause_control").state == STATE_UNKNOWN
+    assert _state(hass, "switch.ovenbird_control").state == STATE_OFF
 
 
 async def test_wood_stove_states(
@@ -327,7 +327,7 @@ async def test_without_control_loop(
         assert _state(hass, entity_id).state == STATE_UNKNOWN, entity_id
     assert _state(hass, "sensor.ovenbird_active_alarms").state == "0"
     assert _state(hass, "switch.ovenbird_boost").state == STATE_UNAVAILABLE
-    assert _state(hass, "button.ovenbird_pause_control").state == STATE_UNAVAILABLE
+    assert _state(hass, "switch.ovenbird_control").state == STATE_UNAVAILABLE
 
 
 async def test_unknown_values(
@@ -404,4 +404,4 @@ async def test_watchdog_attributes_before_first_read(
     assert _state(hass, "binary_sensor.ovenbird_connection").state == STATE_OFF
     assert _state(hass, "binary_sensor.ovenbird_alarm").state == STATE_UNAVAILABLE
     assert _state(hass, "switch.ovenbird_boost").state == STATE_UNAVAILABLE
-    assert _state(hass, "button.ovenbird_pause_control").state == STATE_UNAVAILABLE
+    assert _state(hass, "switch.ovenbird_control").state == STATE_UNAVAILABLE

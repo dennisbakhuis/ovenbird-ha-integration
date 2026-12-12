@@ -8,7 +8,7 @@ What you get:
 
 * A **watchdog**. Home Assistant tells you when ovenbird stops or is unhealthy, with a normal automation. You no longer need an outside dead man ping service.
 * **Entities** for dashboards, history and automations.
-* **Actions** for pause, boost, away, wood stove mode and a test notification.
+* **Actions** for pause, resume, boost, away, wood stove mode and a test notification.
 * A **dashboard card** that loads by itself.
 
 <img src="docs/images/card.png" alt="The ovenbird card: room temperature, water setpoint and outside temperature" width="500">
@@ -108,9 +108,9 @@ All entities belong to one device called ovenbird. The IDs below are the ones yo
 | `sensor.ovenbird_inlet_temperature` | the water returning to the heat pump | no |
 | `sensor.ovenbird_heat_delivered` | space heating power | no |
 | `sensor.ovenbird_started` | when the ovenbird service started (diagnostic) | no |
+| `switch.ovenbird_control` | on while ovenbird is automatic and not paused; turn off to pause, on to resume. Only available when ovenbird is set to automatic. Attributes: effective mode, reset pending, command hold | yes |
 | `switch.ovenbird_boost` | start or end a boost with the ovenbird defaults | yes |
 | `switch.ovenbird_wood_stove_mode` | start or end wood stove mode | yes |
-| `button.ovenbird_pause_control` | pause control | yes |
 | `button.ovenbird_send_test_notification` | send a test notification (diagnostic) | yes |
 
 ## Actions
@@ -118,6 +118,7 @@ All entities belong to one device called ovenbird. The IDs below are the ones yo
 | Action | Fields |
 |---|---|
 | `ovenbird.pause` | `reason` (optional) |
+| `ovenbird.resume` | none |
 | `ovenbird.start_boost` | `offset` in K or `target_temperature` in °C; `duration` or `until`; all optional |
 | `ovenbird.end_boost` | none |
 | `ovenbird.set_away` | `until` (required), `target_temperature`, `comfort_lead` |
@@ -129,7 +130,7 @@ Every action also takes `config_entry_id`. You can leave it out when you have on
 
 Why both entities and actions: the switches and buttons cover the common case in one tap, with the defaults that ovenbird has. The actions are for automations and scripts that need their own values, such as an away period until a date. An away period always needs an end time, so it is only an action, and the **Away** sensor shows its state.
 
-**Resume is not here on purpose.** ovenbird only lets its admin resume control, and the operate token of this integration cannot do that. Resume in the ovenbird app. The token also cannot change ovenbird settings.
+Pause and resume both work with the operate token. The token cannot change ovenbird settings. Pause and resume need ovenbird to be set to automatic; in shadow, manual or off mode the **Control** switch is unavailable.
 
 When ovenbird refuses an action, you see its reason in Home Assistant. For example: a boost while away is set, a value outside the allowed range, or a test notification less than 30 seconds after the last one.
 
@@ -147,8 +148,8 @@ The card is read-only by default. It shows:
 * The room temperature with its target, the water setpoint next to what the pump reports, and the outside temperature. A small info icon next to the water setpoint explains in plain words why ovenbird chose it, on hover or keyboard focus. Tap the icon to open the details.
 * The control mode as a quiet line under the card name. When the mode is automatic but ovenbird is not sending to the heat pump, it says "Not sending" instead. Hover it for a longer explanation.
 * A boost (with end time and time left), an away period and wood stove mode, each only while it is active.
-* An icon next to the name that opens the ovenbird app in a new tab. It also shows while ovenbird is unreachable. While ovenbird is paused, a short line says that resuming is done in ovenbird itself.
-* Optional controls for boost, wood stove mode and pause, off by default. Pause asks for a confirmation inside the card. Resuming is only possible in ovenbird itself, so the card has no resume control.
+* An icon next to the name that opens the ovenbird app in a new tab. It also shows while ovenbird is unreachable. While ovenbird is paused, a short line says to resume with the Control switch.
+* Optional controls for boost, wood stove mode and pause, off by default. Pause asks for a confirmation inside the card and uses the Control switch. The card has no resume control; resume with the Control switch or the resume action.
 * A short list "Also active" with the other active alarms. The most serious problem is in the banner and is not repeated in the list.
 
 Tap a value to open its more info dialog. The card finds its entities through the entity registry, so it works with Home Assistant in any language. Entities you disabled are left out. The texts are in English and Dutch, following your Home Assistant language, and numbers and times follow your locale.

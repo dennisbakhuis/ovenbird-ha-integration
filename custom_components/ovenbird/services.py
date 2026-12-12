@@ -14,12 +14,14 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service
 from homeassistant.util import dt as dt_util
 
-from .button import async_pause, async_send_test_notification
+from .button import async_send_test_notification
 from .calls import async_call
 from .const import DOMAIN
 from .coordinator import OvenbirdConfigEntry, OvenbirdCoordinator
+from .switch import async_pause, async_resume
 
 SERVICE_PAUSE: Final = "pause"
+SERVICE_RESUME: Final = "resume"
 SERVICE_START_BOOST: Final = "start_boost"
 SERVICE_END_BOOST: Final = "end_boost"
 SERVICE_SET_AWAY: Final = "set_away"
@@ -117,6 +119,11 @@ async def _pause(call: ServiceCall) -> None:
     await async_pause(_coordinator(call), call.data.get(ATTR_REASON))
 
 
+async def _resume(call: ServiceCall) -> None:
+    """Resume control."""
+    await async_resume(_coordinator(call))
+
+
 async def _start_boost(call: ServiceCall) -> None:
     """Start a boost with the given target and length."""
     _only_one(call, ATTR_OFFSET, ATTR_TARGET_TEMPERATURE)
@@ -182,6 +189,7 @@ SERVICES: Final[
     tuple[tuple[str, Callable[[ServiceCall], Coroutine[Any, Any, None]], probatio.Schema], ...]
 ] = (
     (SERVICE_PAUSE, _pause, PAUSE_SCHEMA),
+    (SERVICE_RESUME, _resume, PLAIN_SCHEMA),
     (SERVICE_START_BOOST, _start_boost, START_BOOST_SCHEMA),
     (SERVICE_END_BOOST, _end_boost, PLAIN_SCHEMA),
     (SERVICE_SET_AWAY, _set_away, SET_AWAY_SCHEMA),

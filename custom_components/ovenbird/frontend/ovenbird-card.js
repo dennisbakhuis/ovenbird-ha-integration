@@ -71,7 +71,7 @@ const STRINGS = {
     },
     autoNotSending: "ovenbird decides, but is not sending to the heat pump right now.",
     openOvenbird: "Open ovenbird",
-    resumeHint: "Resuming is done in ovenbird itself.",
+    resumeHint: "Resume with the Control switch.",
     boost: "Boost",
     boostUntil: "Boost until {time}",
     boostRunning: "Boost is running",
@@ -89,7 +89,7 @@ const STRINGS = {
     pause: "Pause",
     pauseAsk: "Pause ovenbird?",
     pauseExplain:
-      "ovenbird keeps deciding but sends nothing to the heat pump. You can only resume in ovenbird itself, not here.",
+      "ovenbird keeps deciding but sends nothing to the heat pump. Resume it with the Control switch.",
     pauseConfirm: "Pause now",
     cancel: "Cancel",
     paused: "Paused",
@@ -236,7 +236,7 @@ const STRINGS = {
     },
     autoNotSending: "ovenbird beslist, maar stuurt nu niets naar de warmtepomp.",
     openOvenbird: "Open ovenbird",
-    resumeHint: "Hervatten doe je in ovenbird zelf.",
+    resumeHint: "Hervat met de schakelaar Regeling.",
     boost: "Boost",
     boostUntil: "Boost tot {time}",
     boostRunning: "Boost loopt",
@@ -254,7 +254,7 @@ const STRINGS = {
     pause: "Pauzeren",
     pauseAsk: "ovenbird pauzeren?",
     pauseExplain:
-      "ovenbird blijft beslissen, maar stuurt niets naar de warmtepomp. Hervatten kan alleen in ovenbird zelf, niet hier.",
+      "ovenbird blijft beslissen, maar stuurt niets naar de warmtepomp. Hervat met de schakelaar Regeling.",
     pauseConfirm: "Nu pauzeren",
     cancel: "Annuleren",
     paused: "Gepauzeerd",
@@ -916,7 +916,7 @@ export function buildModel(hass, config, found, now) {
   model.stove =
     stove?.state === "on" ? { id: stove.id, title: text.stoveOn, sub: text.stoveOnHint } : null;
 
-  const pause = get("pause");
+  const pause = get("control");
   const isPaused = mode?.state === "paused";
   model.controls = {
     boost: boost
@@ -1792,7 +1792,7 @@ class OvenbirdCard extends HTMLElement {
       return;
     }
     if (action === "confirm") {
-      this._call("pause", "button", "press", node);
+      this._call("pause", "switch", "turn_off", node);
       return;
     }
     const on = node.getAttribute("aria-checked") === "true";

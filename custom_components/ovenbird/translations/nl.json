@@ -11,7 +11,7 @@
         },
         "data_description": {
           "url": "Het adres waarop je ovenbird opent, bijvoorbeeld {example_url}.",
-          "api_token": "Met het operate token kun je alles lezen en de dagelijkse acties doen. Het kan de regeling niet hervatten en geen instellingen wijzigen.",
+          "api_token": "Met het operate token kun je alles lezen en de dagelijkse acties doen. Het kan geen instellingen wijzigen.",
           "verify_ssl": "Zet dit alleen uit voor een zelf ondertekend certificaat dat je vertrouwt."
         }
       },
@@ -129,7 +129,6 @@
       "defrost": { "name": "Ontdooien" }
     },
     "button": {
-      "pause": { "name": "Regeling pauzeren" },
       "test_notification": { "name": "Testmelding sturen" }
     },
     "sensor": {
@@ -234,6 +233,15 @@
       "started_at": { "name": "Gestart" }
     },
     "switch": {
+      "control": {
+        "name": "Regeling",
+        "state_attributes": {
+          "effective_mode": { "name": "Actieve modus" },
+          "reset_pending": { "name": "Reset in afwachting" },
+          "command_hold": { "name": "Opdrachtblokkade" },
+          "command_hold_until": { "name": "Opdrachtblokkade tot" }
+        }
+      },
       "boost": {
         "name": "Boost",
         "state_attributes": {
@@ -306,7 +314,7 @@
   "services": {
     "pause": {
       "name": "Regeling pauzeren",
-      "description": "Pauzeert ovenbird. Het blijft beslissen, maar stuurt niets naar de warmtepomp. Alleen de ovenbird beheerder kan de regeling hervatten, in de ovenbird app.",
+      "description": "Pauzeert ovenbird. Het blijft beslissen, maar stuurt niets naar de warmtepomp. Hervat het met de actie hervatten of de schakelaar Regeling.",
       "fields": {
         "config_entry_id": {
           "name": "ovenbird",
@@ -315,6 +323,16 @@
         "reason": {
           "name": "Reden",
           "description": "Een korte notitie voor het logboek van ovenbird, hoogstens 200 tekens."
+        }
+      }
+    },
+    "resume": {
+      "name": "Regeling hervatten",
+      "description": "Hervat ovenbird na een pauze, zodat het weer naar de warmtepomp stuurt.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "Welke ovenbird. Laat dit leeg als je er maar een hebt."
         }
       }
     },

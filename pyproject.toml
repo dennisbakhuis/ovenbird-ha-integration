@@ -1,6 +1,6 @@
 [project]
 name = "ovenbird-ha-integration"
-version = "0.1.0"
+version = "0.2.0"
 description = "Home Assistant integration for the ovenbird heat pump controller"
 readme = "README.md"
 license = "Apache-2.0"

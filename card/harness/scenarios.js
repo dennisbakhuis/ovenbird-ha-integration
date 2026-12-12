@@ -139,7 +139,7 @@ const raw = [
         active_alarms: ["unavailable", {}],
         boost: ["unavailable", {}],
         wood_stove: ["unavailable", {}],
-        pause: ["unavailable", {}],
+        control: ["unavailable", {}],
       },
     }),
   },

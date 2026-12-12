@@ -11,7 +11,7 @@
         },
         "data_description": {
           "url": "The address you use to open ovenbird, for example {example_url}.",
-          "api_token": "The operate token may read everything and do the operate actions. It cannot resume control or change settings.",
+          "api_token": "The operate token may read everything and do the operate actions. It cannot change settings.",
           "verify_ssl": "Turn this off only for a self signed certificate you trust."
         }
       },
@@ -129,7 +129,6 @@
       "defrost": { "name": "Defrost" }
     },
     "button": {
-      "pause": { "name": "Pause control" },
       "test_notification": { "name": "Send test notification" }
     },
     "sensor": {
@@ -234,6 +233,15 @@
       "started_at": { "name": "Started" }
     },
     "switch": {
+      "control": {
+        "name": "Control",
+        "state_attributes": {
+          "effective_mode": { "name": "Effective mode" },
+          "reset_pending": { "name": "Reset pending" },
+          "command_hold": { "name": "Command hold" },
+          "command_hold_until": { "name": "Command hold until" }
+        }
+      },
       "boost": {
         "name": "Boost",
         "state_attributes": {
@@ -306,7 +314,7 @@
   "services": {
     "pause": {
       "name": "Pause control",
-      "description": "Pauses ovenbird. It keeps deciding but sends nothing to the heat pump. Only the ovenbird admin can resume, in the ovenbird app.",
+      "description": "Pauses ovenbird. It keeps deciding but sends nothing to the heat pump. Resume it with the resume action or the Control switch.",
       "fields": {
         "config_entry_id": {
           "name": "ovenbird",
@@ -315,6 +323,16 @@
         "reason": {
           "name": "Reason",
           "description": "A short note for the ovenbird audit trail, at most 200 characters."
+        }
+      }
+    },
+    "resume": {
+      "name": "Resume control",
+      "description": "Resumes ovenbird after a pause, so it sends to the heat pump again.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ovenbird",
+          "description": "The ovenbird to use. You can leave this empty when you have only one."
         }
       }
     },
