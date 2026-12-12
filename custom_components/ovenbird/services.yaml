@@ -11,6 +11,14 @@ pause:
       selector:
         text:
 
+resume:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ovenbird
+
 start_boost:
   fields:
     config_entry_id:

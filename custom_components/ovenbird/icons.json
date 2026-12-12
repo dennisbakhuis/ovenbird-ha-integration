@@ -8,7 +8,6 @@
       "publishing": { "default": "mdi:upload-off", "state": { "on": "mdi:upload" } }
     },
     "button": {
-      "pause": { "default": "mdi:pause-circle" },
       "test_notification": { "default": "mdi:bell-ring" }
     },
     "sensor": {
@@ -36,6 +35,7 @@
       "water_setpoint": { "default": "mdi:water-thermometer-outline" }
     },
     "switch": {
+      "control": { "default": "mdi:pause-circle", "state": { "on": "mdi:play-circle" } },
       "boost": { "default": "mdi:rocket-launch-outline", "state": { "on": "mdi:rocket-launch" } },
       "wood_stove": { "default": "mdi:fireplace-off", "state": { "on": "mdi:fireplace" } }
     }
@@ -44,6 +44,7 @@
     "end_away": { "service": "mdi:home-import-outline" },
     "end_boost": { "service": "mdi:rocket-launch-outline" },
     "pause": { "service": "mdi:pause-circle" },
+    "resume": { "service": "mdi:play-circle" },
     "send_test_notification": { "service": "mdi:bell-ring" },
     "set_away": { "service": "mdi:home-export-outline" },
     "set_wood_stove": { "service": "mdi:fireplace" },

@@ -38,6 +38,7 @@ DEFAULT_ROUTES: dict[tuple[str, str], str | None] = {
     ("GET", "notifications/status"): "notifications",
     ("POST", "config/validate"): "config_validate",
     ("POST", "control/pause"): "pause",
+    ("POST", "control/resume"): "resume",
     ("POST", "control/boost"): "boost_post",
     ("DELETE", "control/boost"): "boost_delete",
     ("PUT", "control/away"): "away_put",

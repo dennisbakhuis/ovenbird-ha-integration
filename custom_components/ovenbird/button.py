@@ -1,4 +1,4 @@
-"""Buttons of the ovenbird integration: pause control and test the notifications."""
+"""Buttons of the ovenbird integration: test the notifications."""
 
 from __future__ import annotations
 
@@ -20,30 +20,10 @@ from .models import OvenbirdData, as_object
 PARALLEL_UPDATES = 1
 
 
-def _can_pause(data: OvenbirdData) -> bool:
-    """Whether ovenbird runs a control loop that may be paused (configured ``auto``)."""
-    control = data.control
-    return control is not None and control.get("configured_mode") == "auto"
-
-
 def _has_notifier(data: OvenbirdData) -> bool:
     """Whether at least one notification channel is configured."""
     status = data.notifications
     return status is None or status.get("configured") is not False
-
-
-async def async_pause(coordinator: OvenbirdCoordinator, reason: str | None = None) -> None:
-    """Pause control in ovenbird.
-
-    Parameters
-    ----------
-    coordinator
-        Coordinator of the config entry.
-    reason
-        Optional note for the audit trail.
-    """
-    client = coordinator.client
-    await async_call(coordinator, lambda: client.pause(reason))
 
 
 async def async_send_test_notification(coordinator: OvenbirdCoordinator) -> None:
@@ -79,12 +59,6 @@ class OvenbirdButtonDescription(ButtonEntityDescription):
 
 
 BUTTONS: tuple[OvenbirdButtonDescription, ...] = (
-    OvenbirdButtonDescription(
-        key="pause",
-        translation_key="pause",
-        press_fn=async_pause,
-        usable_fn=_can_pause,
-    ),
     OvenbirdButtonDescription(
         key="test_notification",
         translation_key="test_notification",

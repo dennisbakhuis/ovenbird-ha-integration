@@ -327,6 +327,10 @@ class OvenbirdClient:
         body: JsonObject = {} if not reason else {"reason": reason}
         return await self._request("POST", "control/pause", body)
 
+    async def resume(self) -> JsonObject:
+        """Resume control with ``POST control/resume``."""
+        return await self._request("POST", "control/resume", {})
+
     async def start_boost(
         self,
         *,

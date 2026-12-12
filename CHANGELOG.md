@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+* New `Control` switch (`switch.ovenbird_control`) that replaces the pause button. It is on while ovenbird is automatic and not paused. Turn it off to pause and on to resume. It is only available when ovenbird is set to automatic, and shows the effective mode, a pending reset and a command hold as attributes.
+* New `ovenbird.resume` action next to `ovenbird.pause`. Resume needs ovenbird's operate role only, from ovenbird 0.6.6 on; an older ovenbird refuses it (403).
+* The card pauses through the Control switch.
+* The pause button is removed. Automations that pressed it should call `switch.turn_off` on the Control switch or `ovenbird.pause`.
+
 ## 0.1.0 (2026-12-09)
 
 First release.

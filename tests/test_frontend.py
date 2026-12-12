@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 from custom_components.ovenbird.const import DOMAIN
 from custom_components.ovenbird.frontend import async_register_frontend
 
-CARD_URL = "/ovenbird_frontend/ovenbird-card.js?v=0.1.0"
+CARD_URL = "/ovenbird_frontend/ovenbird-card.js?v=0.2.0"
 
 
 async def test_card_module_registered(hass: HomeAssistant, setup_entry: MockConfigEntry) -> None:

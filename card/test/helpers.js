@@ -20,7 +20,7 @@ const ENTITY_DOMAINS = {
   away_end: "sensor",
   boost: "switch",
   wood_stove: "switch",
-  pause: "button",
+  control: "switch",
 };
 
 const CALM_STATES = {
@@ -41,7 +41,7 @@ const CALM_STATES = {
   away_end: ["unknown", {}],
   boost: ["off", {}],
   wood_stove: ["off", {}],
-  pause: ["unknown", {}],
+  control: ["on", {}],
 };
 
 /**

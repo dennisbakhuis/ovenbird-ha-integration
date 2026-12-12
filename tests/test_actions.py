@@ -26,7 +26,7 @@ from .conftest import ENTRY_ID, FakeOvenbird, state_of
 
 BOOST = "switch.ovenbird_boost"
 STOVE = "switch.ovenbird_wood_stove_mode"
-PAUSE = "button.ovenbird_pause_control"
+CONTROL = "switch.ovenbird_control"
 TEST = "button.ovenbird_send_test_notification"
 
 
@@ -66,12 +66,20 @@ async def test_stove_switch(
     assert bodies == [{"on": True}, {"on": False}]
 
 
-async def test_pause_button(
+async def test_control_switch_pauses_and_resumes(
     hass: HomeAssistant, setup_entry: MockConfigEntry, fake_api: FakeOvenbird
 ) -> None:
-    """The pause button pauses control without a reason."""
-    await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: PAUSE}, True)
+    """Turning the control switch off pauses and turning it on resumes, without a reason."""
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: CONTROL}, blocking=True
+    )
     data, headers = fake_api.calls("POST", "control/pause")[-1]
+    assert data == {}
+    assert headers["X-Ovenbird-Request"] == "1"
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: CONTROL}, blocking=True
+    )
+    data, headers = fake_api.calls("POST", "control/resume")[-1]
     assert data == {}
     assert headers["X-Ovenbird-Request"] == "1"
 
@@ -110,6 +118,14 @@ async def test_pause_reason_too_long(hass: HomeAssistant, setup_entry: MockConfi
     """A reason over 200 characters is refused before anything is sent."""
     with pytest.raises(Exception, match="length"):
         await _action(hass, "pause", {"reason": "x" * 201})
+
+
+async def test_resume_action(
+    hass: HomeAssistant, setup_entry: MockConfigEntry, fake_api: FakeOvenbird
+) -> None:
+    """The resume action posts an empty body; the config entry may be named."""
+    await _action(hass, "resume", {ATTR_CONFIG_ENTRY_ID: ENTRY_ID})
+    assert fake_api.calls("POST", "control/resume")[-1][0] == {}
 
 
 @pytest.mark.parametrize(
@@ -254,6 +270,15 @@ async def test_test_notification_action(
             {"detail": "control mode is shadow"},
         ),
         (
+            "POST",
+            "control/resume",
+            ("resume", {}),
+            {"status": 403, "body": {"detail": "this action needs the operate role"}},
+            HomeAssistantError,
+            "forbidden",
+            {"detail": "this action needs the operate role"},
+        ),
+        (
             "PUT",
             "control/away",
             ("set_away", {"until": "2026-12-27T18:00:00Z"}),
@@ -341,7 +366,7 @@ async def test_auth_error_starts_reauth(
     fake_api.set("POST", "control/pause", {"detail": "authentication required"}, status=401)
     with pytest.raises(HomeAssistantError) as caught:
         await hass.services.async_call(
-            BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: PAUSE}, blocking=True
+            SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: CONTROL}, blocking=True
         )
     assert caught.value.translation_key == "auth_failed"
     await hass.async_block_till_done()
@@ -362,13 +387,40 @@ async def test_action_without_entry(hass: HomeAssistant, setup_entry: MockConfig
         await _action(hass, "end_boost")
 
 
-async def test_pause_unavailable_without_auto(
+async def test_control_switch_state_and_attributes(
     hass: HomeAssistant, config_entry: MockConfigEntry, fake_api: FakeOvenbird
 ) -> None:
-    """Pause is unavailable when ovenbird is not configured for auto."""
+    """The control switch is on while automatic and not paused, with its attributes."""
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    state = state_of(hass, CONTROL)
+    assert state.state == "on"
+    assert state.attributes["effective_mode"] == "auto"
+    assert state.attributes["reset_pending"] is False
+    assert state.attributes["command_hold"] is None
+
+
+async def test_control_switch_off_when_paused(
+    hass: HomeAssistant, config_entry: MockConfigEntry, fake_api: FakeOvenbird
+) -> None:
+    """A paused installation shows the control switch off with the effective mode."""
+    control = fake_api.body("GET", "decisions/latest")["control"]
+    control["paused"] = True
+    control["mode"] = "shadow"
+    control["adapter"]["hold"] = "safety"
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    state = state_of(hass, CONTROL)
+    assert state.state == "off"
+    assert state.attributes["effective_mode"] == "shadow"
+    assert state.attributes["command_hold"] == "safety"
+
+
+async def test_control_unavailable_without_auto(
+    hass: HomeAssistant, config_entry: MockConfigEntry, fake_api: FakeOvenbird
+) -> None:
+    """The control switch is unavailable when ovenbird is not configured for auto."""
     fake_api.body("GET", "decisions/latest")["control"]["configured_mode"] = "shadow"
     await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    state = state_of(hass, PAUSE)
-    assert state is not None
-    assert state.state == "unavailable"
+    assert state_of(hass, CONTROL).state == "unavailable"

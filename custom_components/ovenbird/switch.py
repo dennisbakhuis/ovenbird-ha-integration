@@ -1,4 +1,4 @@
-"""Switches of the ovenbird integration: boost and wood-stove mode with their defaults."""
+"""Switches of the ovenbird integration: control, boost and wood-stove mode."""
 
 from __future__ import annotations
 
@@ -13,11 +13,62 @@ from homeassistant.util import dt as dt_util
 
 from .api import JsonObject, OvenbirdClient
 from .calls import async_call
-from .coordinator import OvenbirdConfigEntry
+from .coordinator import OvenbirdConfigEntry, OvenbirdCoordinator
 from .entity import OvenbirdEntity
 from .models import OvenbirdData, as_object, as_time
 
 PARALLEL_UPDATES = 1
+
+
+def can_pause(data: OvenbirdData) -> bool:
+    """Whether ovenbird runs a control loop that may be paused (configured ``auto``)."""
+    control = data.control
+    return control is not None and control.get("configured_mode") == "auto"
+
+
+def _control_on(data: OvenbirdData) -> bool | None:
+    """Whether control is configured ``auto`` and not paused."""
+    control = data.control
+    if control is None:
+        return None
+    return control.get("configured_mode") == "auto" and control.get("paused") is not True
+
+
+def _control_attributes(data: OvenbirdData) -> dict[str, Any]:
+    """Effective mode, pending reset and command hold of the control loop."""
+    control = data.control or {}
+    adapter = as_object(control.get("adapter")) or {}
+    return {
+        "effective_mode": control.get("mode"),
+        "reset_pending": control.get("reset_pending"),
+        "command_hold": adapter.get("hold"),
+        "command_hold_until": adapter.get("hold_until"),
+    }
+
+
+async def async_pause(coordinator: OvenbirdCoordinator, reason: str | None = None) -> None:
+    """Pause control in ovenbird.
+
+    Parameters
+    ----------
+    coordinator
+        Coordinator of the config entry.
+    reason
+        Optional note for the audit trail.
+    """
+    client = coordinator.client
+    await async_call(coordinator, lambda: client.pause(reason))
+
+
+async def async_resume(coordinator: OvenbirdCoordinator) -> None:
+    """Resume control in ovenbird.
+
+    Parameters
+    ----------
+    coordinator
+        Coordinator of the config entry.
+    """
+    await async_call(coordinator, coordinator.client.resume)
 
 
 def _feature_enabled(part: str) -> Callable[[OvenbirdData], bool]:
@@ -89,6 +140,15 @@ class OvenbirdSwitchDescription(SwitchEntityDescription):
 
 
 SWITCHES: tuple[OvenbirdSwitchDescription, ...] = (
+    OvenbirdSwitchDescription(
+        key="control",
+        translation_key="control",
+        is_on_fn=_control_on,
+        enabled_fn=can_pause,
+        attributes_fn=_control_attributes,
+        turn_on_fn=lambda client: client.resume(),
+        turn_off_fn=lambda client: client.pause(),
+    ),
     OvenbirdSwitchDescription(
         key="boost",
         translation_key="boost",

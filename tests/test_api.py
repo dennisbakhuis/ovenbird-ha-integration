@@ -87,6 +87,7 @@ async def test_reads(client: OvenbirdClient, fake_api: FakeOvenbird) -> None:
     [
         ("POST", "control/pause", lambda c: c.pause(), {}),
         ("POST", "control/pause", lambda c: c.pause("maintenance"), {"reason": "maintenance"}),
+        ("POST", "control/resume", lambda c: c.resume(), {}),
         ("POST", "control/boost", lambda c: c.start_boost(), {}),
         (
             "POST",

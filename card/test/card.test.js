@@ -315,7 +315,7 @@ describe("header status", () => {
         ],
         room_temperature: ["unavailable", {}],
         boost: ["unavailable", {}],
-        pause: ["unavailable", {}],
+        control: ["unavailable", {}],
       },
     });
     const card = mount({ show_controls: true }, hass);
@@ -755,7 +755,7 @@ describe("controls", () => {
   it("hides controls of missing entities", () => {
     const card = mount(
       { show_controls: true },
-      makeHass({ omit: ["boost", "wood_stove", "pause"] }),
+      makeHass({ omit: ["boost", "wood_stove", "control"] }),
     );
     expect(visible(q(card, ".controls"))).toBe(false);
     expect(card.getCardSize()).toBeGreaterThan(0);
@@ -783,13 +783,13 @@ describe("controls", () => {
       makeHass({ states: { control_mode: ["paused", {}] } }),
     );
     expect(visible(q(card, '[data-action="pause"]'))).toBe(false);
-    expect(textOf(q(card, ".mode-note"))).toBe("Resuming is done in ovenbird itself.");
+    expect(textOf(q(card, ".mode-note"))).toBe("Resume with the Control switch.");
   });
 
   it("disables pause when the button is unavailable", () => {
     const card = mount(
       { show_controls: true },
-      makeHass({ states: { pause: ["unavailable", {}] } }),
+      makeHass({ states: { control: ["unavailable", {}] } }),
     );
     expect(q(card, '[data-action="pause"]').getAttribute("aria-disabled")).toBe("true");
     q(card, '[data-action="pause"]').click();
@@ -809,7 +809,7 @@ describe("pause confirmation", () => {
     const confirm = q(card, ".confirm");
     expect(visible(confirm)).toBe(true);
     expect(textOf(confirm)).toContain("Pause ovenbird?");
-    expect(textOf(confirm)).toContain("only resume in ovenbird itself");
+    expect(textOf(confirm)).toContain("Resume it with the Control switch");
     expect(q(card, '[data-action="pause"]').getAttribute("aria-expanded")).toBe("true");
     expect(card.shadowRoot.activeElement).toBe(q(card, '[data-action="cancel"]'));
   });
@@ -821,13 +821,13 @@ describe("pause confirmation", () => {
     expect(hass.callService).not.toHaveBeenCalled();
   });
 
-  it("presses the pause button entity on confirm and closes", async () => {
+  it("turns the control switch off on confirm and closes", async () => {
     const hass = makeHass();
     hass.callService = vi.fn().mockResolvedValue(undefined);
     const card = open(hass);
     q(card, '[data-action="confirm"]').click();
-    expect(hass.callService).toHaveBeenCalledWith("button", "press", {
-      entity_id: idOf(hass, "pause"),
+    expect(hass.callService).toHaveBeenCalledWith("switch", "turn_off", {
+      entity_id: idOf(hass, "control"),
     });
     await vi.waitFor(() => expect(visible(q(card, ".confirm"))).toBe(false));
     expect(card.shadowRoot.activeElement).toBe(q(card, '[data-action="pause"]'));
@@ -922,9 +922,9 @@ describe("read-only default", () => {
     expect(mount({ show_controls: true }, makeHass()).getCardSize()).toBeGreaterThan(quiet);
   });
 
-  it("says that resuming is done in ovenbird next to the link when paused", () => {
+  it("says to resume with the Control switch next to the link when paused", () => {
     const card = mount({}, makeHass({ states: { control_mode: ["paused", {}] } }));
-    expect(textOf(q(card, ".mode-note"))).toBe("Resuming is done in ovenbird itself.");
+    expect(textOf(q(card, ".mode-note"))).toBe("Resume with the Control switch.");
     const dutch = mount(
       {},
       makeHass({
@@ -932,7 +932,7 @@ describe("read-only default", () => {
         hass: { language: "nl", locale: { language: "nl" } },
       }),
     );
-    expect(textOf(q(dutch, ".mode-note"))).toBe("Hervatten doe je in ovenbird zelf.");
+    expect(textOf(q(dutch, ".mode-note"))).toBe("Hervat met de schakelaar Regeling.");
   });
 });
 
